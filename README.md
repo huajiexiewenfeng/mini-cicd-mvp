@@ -40,7 +40,7 @@ Included:
 - Offline image bundle exported as `images-<version>-<timestamp>.tar`
 - Release package with `docker-compose.yml`, `update.sh`, `README-deploy.md`, and `release-manifest.json`
 - Offline compose generator page
-- Usage docs and article notes
+- Usage documentation
 
 Deferred:
 
@@ -116,7 +116,7 @@ mini-cicd-mvp/
   scripts/             Build and release packaging scripts
   compose-system/      Compose template and offline generator
   release/             Generated release packages, ignored by git
-  docs/                Usage docs, article notes, design docs
+  docs/                Public usage documentation
 ```
 
 ### Release Package
@@ -150,9 +150,6 @@ release/mini-cicd-mvp-v0.1.0-20260424-162812/
 ### Documentation
 
 - [Usage](docs/usage.md)
-- [Article Notes](docs/article-notes.md)
-- [GitHub Demo Design](docs/mini-cicd-github-demo-design.md)
-- [Article Design](docs/mini-cicd-article-design.md)
 
 ### Notes
 
@@ -189,7 +186,7 @@ release/mini-cicd-mvp-v0.1.0-20260424-162812/
 - 导出离线镜像包 `images-<version>-<timestamp>.tar`
 - 发布包包含 `docker-compose.yml`、`update.sh`、`README-deploy.md`、`release-manifest.json`
 - 离线 compose 生成器页面
-- 使用说明和文章笔记
+- 使用说明文档
 
 暂缓：
 
@@ -265,7 +262,7 @@ mini-cicd-mvp/
   scripts/             构建和发布打包脚本
   compose-system/      Compose 模板和离线生成器
   release/             生成的发布包目录，默认不提交
-  docs/                使用说明、文章笔记和设计文档
+  docs/                公开使用说明文档
 ```
 
 ### 发布包结构
@@ -299,9 +296,6 @@ release/mini-cicd-mvp-v0.1.0-20260424-162812/
 ### 文档
 
 - [使用说明](docs/usage.md)
-- [文章笔记](docs/article-notes.md)
-- [GitHub Demo 设计](docs/mini-cicd-github-demo-design.md)
-- [文章设计](docs/mini-cicd-article-design.md)
 
 ### 说明
 

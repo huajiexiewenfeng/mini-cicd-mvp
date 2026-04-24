@@ -3,3 +3,6 @@ docker/app/*.jar
 release/*
 !release/.gitkeep
 *.log
+docs/article-notes.md
+docs/mini-cicd-*-design.md
+docs/superpowers/
