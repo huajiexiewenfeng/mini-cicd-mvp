@@ -15,9 +15,9 @@ function Resolve-Root {
 }
 
 function Get-GitValue {
-    param([string[]]$Args, [string]$Fallback)
+    param([string[]]$GitArgs, [string]$Fallback)
     try {
-        $value = & git @Args 2>$null
+        $value = & git @GitArgs 2>$null
         if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($value)) {
             return ($value | Select-Object -First 1)
         }
@@ -166,8 +166,8 @@ $manifest = [PSCustomObject]@{
     version = $Version
     buildTime = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
     source = [PSCustomObject]@{
-        gitCommit = Get-GitValue -Args @("rev-parse", "--short", "HEAD") -Fallback "local-demo"
-        gitBranch = Get-GitValue -Args @("rev-parse", "--abbrev-ref", "HEAD") -Fallback "main"
+        gitCommit = Get-GitValue -GitArgs @("rev-parse", "--short", "HEAD") -Fallback "local-demo"
+        gitBranch = Get-GitValue -GitArgs @("rev-parse", "--abbrev-ref", "HEAD") -Fallback "main"
     }
     images = $builtImages
     artifacts = @("docker-compose.yml", $tarName, "update.sh", "README-deploy.md")
