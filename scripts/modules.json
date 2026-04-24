@@ -1,0 +1,12 @@
+{
+  "modules": {
+    "app": {
+      "modulePath": "app",
+      "jarPath": "app/target/mini-cicd-mvp.jar",
+      "dockerContext": "docker/app",
+      "dockerfile": "Dockerfile",
+      "dockerArtifact": "mini-cicd-mvp.jar",
+      "imageBaseName": "mini-cicd-mvp"
+    }
+  }
+}
