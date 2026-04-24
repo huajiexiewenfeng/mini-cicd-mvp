@@ -1,0 +1,6 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+app:
+  name: ${APP_NAME:mini-cicd-mvp}
+  version: ${APP_VERSION:local}
