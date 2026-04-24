@@ -1,0 +1,5 @@
+app/target/
+docker/app/*.jar
+release/*
+!release/.gitkeep
+*.log
