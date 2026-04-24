@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>mini-cicd compose generator</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 880px; margin: 32px auto; padding: 0 16px; color: #1f2937; }
+    label { display: block; margin-top: 16px; font-weight: 700; }
+    input { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 4px; }
+    button { margin-top: 18px; padding: 10px 14px; border: 0; border-radius: 4px; background: #155e75; color: white; cursor: pointer; }
+    pre { margin-top: 20px; padding: 16px; background: #f8fafc; border: 1px solid #e2e8f0; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>mini-cicd compose generator</h1>
+
+  <label for="image">Image</label>
+  <input id="image" value="mini-cicd-mvp-release:v0.1.0">
+
+  <label for="hostPort">Host Port</label>
+  <input id="hostPort" value="8080">
+
+  <label for="containerPort">Container Port</label>
+  <input id="containerPort" value="8080">
+
+  <label for="appName">App Name</label>
+  <input id="appName" value="mini-cicd-mvp">
+
+  <label for="appVersion">App Version</label>
+  <input id="appVersion" value="v0.1.0">
+
+  <button id="download">Download docker-compose.yml</button>
+
+  <pre id="preview"></pre>
+
+  <script>
+    function compose() {
+      const image = document.getElementById("image").value.trim();
+      const hostPort = document.getElementById("hostPort").value.trim();
+      const containerPort = document.getElementById("containerPort").value.trim();
+      const appName = document.getElementById("appName").value.trim();
+      const appVersion = document.getElementById("appVersion").value.trim();
+
+      return `services:
+  app:
+    image: ${image}
+    pull_policy: never
+    container_name: mini-cicd-mvp
+    restart: always
+    ports:
+      - "${hostPort}:${containerPort}"
+    environment:
+      SERVER_PORT: "${containerPort}"
+      APP_NAME: "${appName}"
+      APP_VERSION: "${appVersion}"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${containerPort}/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+`;
+    }
+
+    function refresh() {
+      document.getElementById("preview").textContent = compose();
+    }
+
+    document.querySelectorAll("input").forEach((input) => input.addEventListener("input", refresh));
+    document.getElementById("download").addEventListener("click", () => {
+      const blob = new Blob([compose()], { type: "text/yaml" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "docker-compose.yml";
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+    refresh();
+  </script>
+</body>
+</html>

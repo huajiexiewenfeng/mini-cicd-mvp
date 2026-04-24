@@ -37,6 +37,11 @@ cd release/mini-cicd-mvp-v0.1.0-<timestamp>
 sh update.sh
 ```
 
+## Documentation
+
+- [Usage](docs/usage.md)
+- [Article Notes](docs/article-notes.md)
+
 ## What This Demo Covers
 
 - CI: Maven package, Docker image build, stable version naming.
