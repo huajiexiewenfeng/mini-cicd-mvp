@@ -27,6 +27,20 @@ function Get-GitValue {
     }
 }
 
+function ConvertTo-Lf {
+    param([string]$Content)
+    return (($Content -replace "`r`n", "`n") -replace "`r", "`n")
+}
+
+function Write-Utf8NoBomFile {
+    param([string]$Path, [string]$Content, [switch]$Lf)
+    $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+    if ($Lf) {
+        $Content = ConvertTo-Lf -Content $Content
+    }
+    [System.IO.File]::WriteAllText($Path, $Content, $utf8NoBom)
+}
+
 if ($Version -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') {
     throw "Version must match vMAJOR.MINOR.PATCH, for example v0.1.0"
 }
@@ -103,7 +117,7 @@ if ($LASTEXITCODE -ne 0) {
 
 $composeTemplate = Get-Content (Join-Path $root "compose-system/docker-compose.yml") -Raw
 $composeContent = $composeTemplate.Replace("mini-cicd-mvp-release:v0.1.0", "mini-cicd-mvp-release:$Version").Replace("APP_VERSION: `"v0.1.0`"", "APP_VERSION: `"$Version`"")
-Set-Content -Path (Join-Path $releaseDir "docker-compose.yml") -Value $composeContent -Encoding UTF8
+Write-Utf8NoBomFile -Path (Join-Path $releaseDir "docker-compose.yml") -Content $composeContent
 
 $updateScript = @'
 #!/bin/bash
@@ -118,6 +132,15 @@ docker version >/dev/null
 echo "2. checking compose file..."
 if [ ! -f ./docker-compose.yml ]; then
     echo "missing required file: ./docker-compose.yml"
+    exit 1
+fi
+
+if docker compose version >/dev/null 2>&1; then
+    COMPOSE_CMD="docker compose"
+elif command -v docker-compose >/dev/null 2>&1; then
+    COMPOSE_CMD="docker-compose"
+else
+    echo "missing Docker Compose: install docker compose plugin or docker-compose"
     exit 1
 fi
 
@@ -137,14 +160,14 @@ if [ "$FOUND_IMAGE" = "false" ]; then
 fi
 
 echo "4. starting docker compose services..."
-docker compose -f docker-compose.yml up -d
+$COMPOSE_CMD -f docker-compose.yml up -d
 
 echo "=== update complete ==="
-docker compose -f docker-compose.yml ps
+$COMPOSE_CMD -f docker-compose.yml ps
 echo "health check: http://localhost:8080/health"
 echo "version check: http://localhost:8080/version"
 '@
-Set-Content -Path (Join-Path $releaseDir "update.sh") -Value $updateScript -Encoding UTF8
+Write-Utf8NoBomFile -Path (Join-Path $releaseDir "update.sh") -Content $updateScript -Lf
 
 $deployReadme = @"
 # Deploy mini-cicd-mvp
@@ -159,7 +182,7 @@ curl http://localhost:8080/version
 
 ``update.sh`` loads every ``*.tar`` and ``*.tar.gz`` file in this directory before running Docker Compose.
 "@
-Set-Content -Path (Join-Path $releaseDir "README-deploy.md") -Value $deployReadme -Encoding UTF8
+Write-Utf8NoBomFile -Path (Join-Path $releaseDir "README-deploy.md") -Content $deployReadme
 
 $manifest = [PSCustomObject]@{
     name = "mini-cicd-mvp"
@@ -174,7 +197,7 @@ $manifest = [PSCustomObject]@{
     checks = @("GET http://localhost:8080/health", "GET http://localhost:8080/version")
 }
 
-$manifest | ConvertTo-Json -Depth 5 | Set-Content -Path (Join-Path $releaseDir "release-manifest.json") -Encoding UTF8
+Write-Utf8NoBomFile -Path (Join-Path $releaseDir "release-manifest.json") -Content ($manifest | ConvertTo-Json -Depth 5)
 
 Write-Host ""
 Write-Host "Build complete"

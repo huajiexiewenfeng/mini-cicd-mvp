@@ -4,5 +4,6 @@ release/*
 !release/.gitkeep
 *.log
 docs/article-notes.md
+docs/articles/
 docs/mini-cicd-*-design.md
 docs/superpowers/
